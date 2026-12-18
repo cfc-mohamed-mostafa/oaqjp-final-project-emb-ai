@@ -1,12 +1,17 @@
-let RunSentimentAnalysis = ()=>{
-    textToAnalyze = document.getElementById("textToAnalyze").value;
+async function RunSentimentAnalysis() {
+    const input = document.getElementById("textToAnalyze");
+    const responseArea = document.getElementById("system_response");
+    const button = document.getElementById("analyze-button");
+    const query = new URLSearchParams({ textToAnalyze: input.value });
 
-    let xhttp = new XMLHttpRequest();
-    xhttp.onreadystatechange = function() {
-        if (this.readyState == 4 && this.status == 200) {
-            document.getElementById("system_response").innerHTML = xhttp.responseText;
-        }
-    };
-    xhttp.open("GET", "emotionDetector?textToAnalyze"+"="+textToAnalyze, true);
-    xhttp.send();
+    button.disabled = true;
+    responseArea.textContent = "Analyzing…";
+    try {
+        const response = await fetch(`/emotionDetector?${query}`);
+        responseArea.textContent = await response.text();
+    } catch {
+        responseArea.textContent = "Emotion analysis is unavailable. Please try again later.";
+    } finally {
+        button.disabled = false;
+    }
 }
